@@ -1,14 +1,10 @@
 :root {
-    --purple: #703db5;
-    --teal: #007268;
+    color-scheme: dark;
+    --artful: #ff3030;
+    --egentlig: #00ff00;
     --muted: var(--ds-color-neutral-text-subtle);
     --surface: var(--ds-color-neutral-background-default);
     font-family: Inter, system-ui, sans-serif;
-}
-
-:root[data-color-scheme="dark"] {
-    --purple: #cca6ff;
-    --teal: #68e1cc;
 }
 
 * { box-sizing: border-box; }
@@ -29,11 +25,9 @@ header, main {
 
 header {
     text-align: center;
-    padding: 1rem 0 2.5rem;
+    padding: 3rem 0 2.5rem;
 }
 
-#theme { display: flex; margin: 0 0 1rem auto; }
-#theme[aria-pressed="true"] svg { fill: currentColor; }
 .ds-heading { font-weight: 650; }
 
 svg {
@@ -58,8 +52,8 @@ header p {
     color: var(--muted);
 }
 
-.artful { --ink: var(--purple); }
-.egentlig { --ink: var(--teal); }
+.artful { --ink: var(--artful); }
+.egentlig { --ink: var(--egentlig); }
 h1 span, strong, .mark { color: var(--ink); }
 
 .guest {
@@ -69,8 +63,8 @@ h1 span, strong, .mark { color: var(--ink); }
     gap: 1rem 2rem;
     padding: clamp(1rem, 3vw, 2rem);
     border-radius: 1.25rem;
-    background: linear-gradient(115deg, color-mix(in srgb, var(--purple) 12%, var(--surface)),
-        color-mix(in srgb, var(--teal) 10%, var(--surface)));
+    background: linear-gradient(115deg, color-mix(in srgb, var(--artful) 7%, var(--surface)),
+        color-mix(in srgb, var(--egentlig) 5%, var(--surface)));
 }
 
 .guest h2 { align-self: end; }
@@ -110,12 +104,20 @@ iframe {
 #authors button { border-radius: 2rem; }
 #quotes { display: grid; gap: 1rem; }
 
-figure.ds-card {
+.exchange {
+    padding: 0;
+    border-radius: 1rem;
+    background: var(--surface);
+}
+
+.exchange figure + figure {
+    border-top: 1px solid var(--ds-color-neutral-border-subtle);
+}
+
+.exchange figure {
     margin: 0;
     padding: 1.5rem 1.5rem 1.5rem 4.5rem;
     position: relative;
-    border-radius: 1rem;
-    background: var(--surface);
     overflow-wrap: anywhere;
 }
 
@@ -161,7 +163,7 @@ dialog form { text-align: right; margin-bottom: .5rem; }
 }
 
 @media (max-width: 36rem) {
-    figure.ds-card { padding: 1rem 1rem 1rem 2.6rem; }
+    .exchange figure { padding: 1rem 1rem 1rem 2.6rem; }
     .mark { left: .55rem; font-size: 3rem; }
     figcaption a { margin: 0; width: 100%; }
 }

@@ -1,5 +1,3 @@
-const theme = document.querySelector('#theme');
-const systemTheme = matchMedia('(prefers-color-scheme: dark)');
 const search = document.querySelector('#search');
 const authors = document.querySelectorAll('#authors button');
 const quotes = document.querySelector('#quotes');
@@ -12,35 +10,34 @@ const formatter = new Intl.DateTimeFormat('nb-NO', {
     timeZone: 'Europe/Oslo', dateStyle: 'medium', timeStyle: 'short'
 });
 
-let greetings = [];
+let exchanges = [];
 let matches = [];
 let author = '';
 let selected;
-let preferredTheme;
 
-try {
-    preferredTheme = localStorage.getItem('theme');
-} catch {
-    // Storage may be disabled.
-}
-
-function updateTheme() {
-    const scheme = preferredTheme || (systemTheme.matches ? 'dark' : 'light');
-    document.documentElement.dataset.colorScheme = scheme;
-    theme.setAttribute('aria-pressed', String(scheme === 'dark'));
-}
-
-theme.addEventListener('click', () => {
-    preferredTheme = document.documentElement.dataset.colorScheme === 'dark' ? 'light' : 'dark';
-    updateTheme();
-    try {
-        localStorage.setItem('theme', preferredTheme);
-    } catch {
-        // The selection still applies to this page.
+function groupGreetings(greetings) {
+    const groups = [];
+    const latestByChannel = new Map();
+    greetings.sort((a, b) => Date.parse(b.created) - Date.parse(a.created));
+    for (const greeting of greetings) {
+        let group = latestByChannel.get(greeting.channel);
+        if (!group || Date.parse(group[0].created) - Date.parse(greeting.created) > 3_600_000) {
+            group = [];
+            groups.push(group);
+            latestByChannel.set(greeting.channel, group);
+        }
+        group.unshift(greeting);
     }
-});
-systemTheme.addEventListener('change', updateTheme);
-updateTheme();
+    return groups;
+}
+
+function createExchange(group) {
+    const exchange = document.createElement('article');
+    exchange.className = 'ds-card exchange';
+    exchange.dataset.color = 'neutral';
+    exchange.append(...group.map(createCard));
+    return exchange;
+}
 
 function createCard(greeting) {
     const card = document.querySelector('#card').content.firstElementChild.cloneNode(true);
@@ -57,42 +54,43 @@ function createCard(greeting) {
 
 function appendPage() {
     const start = quotes.childElementCount;
-    quotes.append(...matches.slice(start, start + 24).map(createCard));
+    quotes.append(...matches.slice(start, start + 24).map(createExchange));
     more.hidden = quotes.childElementCount >= matches.length;
     statusMessage.classList.toggle('ds-sr-only', matches.length > 0);
     statusMessage.textContent = matches.length
-        ? `Viser ${quotes.childElementCount} av ${matches.length} hilsener.`
-        : greetings.length ? 'Ingen treff. Prøv et annet søk eller en annen avsender.' : 'Ingen hilsener ennå.';
+        ? `Viser ${quotes.childElementCount} av ${matches.length} samtaler.`
+        : exchanges.length ? 'Ingen treff. Prøv et annet søk eller en annen avsender.' : 'Ingen hilsener ennå.';
 }
 
 function filterGreetings() {
     const query = search.value.trim().toLowerCase();
-    matches = greetings.filter(greeting =>
+    const isMatch = greeting =>
         (!author || greeting.username === author) &&
-        `${greeting.message} ${greeting.username} ${greeting.channel}`.toLowerCase().includes(query)
-    );
-    document.querySelector('#count').textContent = `(${matches.length})`;
+        `${greeting.message} ${greeting.username} ${greeting.channel}`.toLowerCase().includes(query);
+    matches = exchanges.filter(group => group.some(isMatch));
+    document.querySelector('#count').textContent = `(${matches.flat().filter(isMatch).length})`;
     random.disabled = matches.length === 0;
     quotes.replaceChildren();
     appendPage();
 }
 
-function showGreeting(greeting) {
-    selected = greeting;
-    document.querySelector('#selected').replaceChildren(createCard(greeting));
+function showExchange(group) {
+    selected = group;
+    document.querySelector('#selected').replaceChildren(createExchange(group));
+    dialog.scrollTop = 0;
     document.querySelector('#another').hidden = matches.length < 2;
     if (!dialog.open) dialog.showModal();
 }
 
 function showRandom() {
-    const choices = matches.filter(greeting => greeting !== selected);
-    showGreeting(choices[Math.floor(Math.random() * choices.length)] || matches[0]);
-    history.replaceState(null, '', `#hilsen-${selected.created}`);
+    const choices = matches.filter(group => group !== selected);
+    showExchange(choices[Math.floor(Math.random() * choices.length)] || matches[0]);
+    history.replaceState(null, '', `#hilsen-${selected[0].created}`);
 }
 
 function openLinkedGreeting() {
-    const greeting = greetings.find(entry => location.hash === `#hilsen-${entry.created}`);
-    if (greeting) showGreeting(greeting);
+    const exchange = exchanges.find(group => group.some(entry => location.hash === `#hilsen-${entry.created}`));
+    if (exchange) showExchange(exchange);
     else dialog.close();
 }
 
@@ -128,7 +126,7 @@ async function loadGreetings() {
     try {
         const response = await fetch('https://api.j4d.dev/v0/twitch/community-entry/hilsen');
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        greetings = await response.json();
+        exchanges = groupGreetings(await response.json());
         filterGreetings();
         openLinkedGreeting();
         search.disabled = false;
