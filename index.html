@@ -1,56 +1,76 @@
-<!DOCTYPE html>
-<html lang="nb">
+<!doctype html>
+<html lang="nb" data-size="sm" data-color-scheme="auto">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <title>Artful og Egentlig hilser</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@digdir/designsystemet-css@1.23.0/dist/src/index.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@digdir/designsystemet-css@1.23.0/dist/theme/designsystemet.css">
+    <link rel="stylesheet" href="./style.css">
+    <script src="./hilsen.js" defer></script>
 </head>
-<body data-bs-theme="dark">
-<div class="container-md">
-    <h1 class="mb-4">Artful og Egentlig hilser</h1>
-    <div class="alert alert-info" role="alert">
-      <h4 class="alert-heading">Gjestehilsen</h4>
-      <iframe src="https://clips.twitch.tv/embed?clip=RepleteSavoryRaisinKAPOW-6wKaZ4p3y_Mcj3pW&parent=hilsen.opplegget.no" frameborder="0" allowfullscreen="true" scrolling="no" height="378" width="620"></iframe>
-      <hr/>
-      <img src="https://i.imgur.com/WCLHQ5Z.png" alt="Gjestehilsen fra Diplomatix">
-    </div>
-    <div id="quotes" class="d-none"></div>
-</div>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-<script type="application/javascript">
-    const loadGreetings = async () => {
-        const quotes = document.querySelector("#quotes");
-
-        try {
-            const response = await fetch("https://api.j4d.dev/v0/twitch/community-entry/hilsen");
-
-            const json = await response.json();
-
-            json.forEach(greeting => {
-                const blockquote = document.createElement("blockquote");
-                const quote = document.createElement("p");
-                quote.classList.add("mb-4");
-                quote.innerText = greeting.message;
-                const footer = document.createElement("footer");
-                footer.classList.add("blockquote-footer");
-                footer.innerHTML = `${greeting.username} i ${greeting.channel} chat (${new Date(greeting.created).toLocaleString()})`;
-                blockquote.appendChild(quote);
-                blockquote.appendChild(footer);
-                quotes.appendChild(blockquote);
-            });
-
-            quotes.classList.remove("d-none");
-        } catch (error) {
-            console.error(error);
-        }
-    };
-
-    document.addEventListener("DOMContentLoaded", () => {
-        loadGreetings()
-            .then(() => console.log("Initial load completed."))
-            .catch(reason => console.error(`Initial load failed. Reason: ${reason}`));
-    });
-</script>
+<body>
+<a class="ds-link skip" href="#hilsener">Hopp til hilsener</a>
+<header>
+    <button class="ds-button" data-color="neutral" data-variant="tertiary" id="theme" aria-label="Mørk modus" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+        Mørk modus
+    </button>
+    <h1 class="ds-heading"><span class="artful">Artful</span> og <span class="egentlig">Egentlig</span> hilser</h1>
+    <p>Hilse tell</p>
+</header>
+<main>
+    <section class="guest ds-card" aria-labelledby="guest-title">
+        <h2 class="ds-heading" id="guest-title">Gjestehilsen</h2>
+        <div class="clip">
+            <iframe title="Gjestehilsen på Twitch" allowfullscreen
+                    src="https://clips.twitch.tv/embed?clip=RepleteSavoryRaisinKAPOW-6wKaZ4p3y_Mcj3pW&amp;parent=hilsen.opplegget.no&amp;autoplay=false"></iframe>
+            <a class="ds-link" href="https://clips.twitch.tv/RepleteSavoryRaisinKAPOW-6wKaZ4p3y_Mcj3pW">Åpne klippet på Twitch</a>
+        </div>
+        <a class="ds-focus" href="https://i.imgur.com/WCLHQ5Z.png">
+            <img width="655" height="50" src="https://i.imgur.com/WCLHQ5Z.png" alt="Diplomatix_: JÆVLA KRÅKEREIRENTUSIAST Artful">
+        </a>
+    </section>
+    <section id="hilsener" aria-labelledby="archive-title">
+        <div class="row">
+            <h2 class="ds-heading" id="archive-title">Hilsener <span id="count"></span></h2>
+            <button class="ds-button" data-variant="secondary" id="random" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="4"/>
+                    <path stroke-width="3" d="M8 8h0m4 4h0m4 4h0"/>
+                </svg>
+                Tilfeldig hilsen
+            </button>
+        </div>
+        <div class="row filters">
+            <input class="ds-input" type="search" id="search" aria-label="Søk i hilsener" placeholder="Søk i hilsener …">
+            <div role="group" aria-label="Filtrer etter avsender" id="authors">
+                <button class="ds-button" aria-pressed="true" data-author="">Alle</button>
+                <button class="ds-button" aria-pressed="false" data-author="ArTFul1985" data-variant="tertiary">Artful</button>
+                <button class="ds-button" aria-pressed="false" data-author="Egentlig" data-variant="tertiary">Egentlig</button>
+            </div>
+        </div>
+        <p role="status" id="status">Henter hilsener …</p>
+        <button class="ds-button" id="retry" hidden>Prøv igjen</button>
+        <div id="quotes"></div>
+        <button class="ds-button" data-variant="secondary" id="more" hidden>Vis flere</button>
+    </section>
+</main>
+<template id="card">
+    <figure class="ds-card" data-color="neutral">
+        <span class="mark" aria-hidden="true">“</span>
+        <blockquote></blockquote>
+        <figcaption>
+            <strong></strong> i <span></span> sin chat
+            <a class="ds-link" title="Direktelenke til hilsenen"><time></time></a>
+        </figcaption>
+    </figure>
+</template>
+<dialog aria-label="Hilsen">
+    <form method="dialog"><button class="ds-button" data-variant="tertiary">Lukk</button></form>
+    <div id="selected"></div>
+    <button class="ds-button" id="another">Ny tilfeldig hilsen</button>
+</dialog>
 </body>
 </html>
