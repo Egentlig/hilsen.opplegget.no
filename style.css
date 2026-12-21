@@ -90,7 +90,7 @@ iframe {
 #hilsener { margin: 2.5rem auto 5rem; max-width: 48rem; }
 #count { color: var(--muted); font-weight: 400; }
 
-.row, #authors, figcaption {
+.row, figcaption {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -98,10 +98,7 @@ iframe {
     justify-content: space-between;
 }
 
-.filters { margin: 1rem 0 1.5rem; gap: 1rem; }
-#search { flex: 1 1 16rem; min-width: 0; }
-#authors { gap: .25rem; }
-#authors button { border-radius: 2rem; }
+#search { width: 100%; margin: 1rem 0 1.5rem; }
 #quotes { display: grid; gap: 1rem; }
 
 .exchange {
@@ -144,10 +141,11 @@ figcaption {
 }
 
 figcaption a { margin-left: auto; color: inherit; }
-#more, #retry, #another { display: flex; margin: 1.5rem auto 0; }
+#more, #retry { display: flex; margin: 1.5rem auto 0; }
 
 dialog {
-    width: min(44rem, 96%);
+    width: min(54rem, 96%);
+    height: min(36rem, 92dvh);
     border: none;
     border-radius: 1.25rem;
     background: var(--surface);
@@ -155,7 +153,22 @@ dialog {
 }
 
 dialog::backdrop { background: #111321aa; }
-dialog form { text-align: right; margin-bottom: .5rem; }
+dialog:focus { outline: none; }
+dialog[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: clamp(.75rem, 3dvh, 1.5rem);
+}
+
+dialog form { justify-self: end; }
+#another { justify-self: center; }
+
+#selected {
+    display: grid;
+    align-items: safe center;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
 
 @media (max-width: 62rem) {
     .guest { grid-template-columns: 1fr; }
@@ -163,6 +176,8 @@ dialog form { text-align: right; margin-bottom: .5rem; }
 }
 
 @media (max-width: 36rem) {
+    dialog { max-width: 96%; padding: .625rem; }
+    dialog .exchange figure { padding-block: .75rem; }
     .exchange figure { padding: 1rem 1rem 1rem 2.6rem; }
     .mark { left: .55rem; font-size: 3rem; }
     figcaption a { margin: 0; width: 100%; }

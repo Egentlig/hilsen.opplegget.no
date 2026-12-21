@@ -1,18 +1,17 @@
 const search = document.querySelector('#search');
-const authors = document.querySelectorAll('#authors button');
 const quotes = document.querySelector('#quotes');
 const statusMessage = document.querySelector('#status');
 const more = document.querySelector('#more');
 const retry = document.querySelector('#retry');
 const random = document.querySelector('#random');
 const dialog = document.querySelector('dialog');
+const selectedContent = document.querySelector('#selected');
 const formatter = new Intl.DateTimeFormat('nb-NO', {
     timeZone: 'Europe/Oslo', dateStyle: 'medium', timeStyle: 'short'
 });
 
 let exchanges = [];
 let matches = [];
-let author = '';
 let selected;
 
 function groupGreetings(greetings) {
@@ -59,13 +58,12 @@ function appendPage() {
     statusMessage.classList.toggle('ds-sr-only', matches.length > 0);
     statusMessage.textContent = matches.length
         ? `Viser ${quotes.childElementCount} av ${matches.length} samtaler.`
-        : exchanges.length ? 'Ingen treff. Prøv et annet søk eller en annen avsender.' : 'Ingen hilsener ennå.';
+        : exchanges.length ? 'Ingen treff. Prøv et annet søk.' : 'Ingen hilsener ennå.';
 }
 
 function filterGreetings() {
     const query = search.value.trim().toLowerCase();
     const isMatch = greeting =>
-        (!author || greeting.username === author) &&
         `${greeting.message} ${greeting.username} ${greeting.channel}`.toLowerCase().includes(query);
     matches = exchanges.filter(group => group.some(isMatch));
     document.querySelector('#count').textContent = `(${matches.flat().filter(isMatch).length})`;
@@ -76,10 +74,13 @@ function filterGreetings() {
 
 function showExchange(group) {
     selected = group;
-    document.querySelector('#selected').replaceChildren(createExchange(group));
-    dialog.scrollTop = 0;
+    selectedContent.replaceChildren(createExchange(group));
+    selectedContent.scrollTop = 0;
     document.querySelector('#another').hidden = matches.length < 2;
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+        dialog.showModal();
+        dialog.focus();
+    }
 }
 
 function showRandom() {
@@ -108,20 +109,10 @@ more.addEventListener('click', () => {
     quotes.children[start].querySelector('a').focus();
 });
 search.addEventListener('input', filterGreetings);
-authors.forEach(button => button.addEventListener('click', () => {
-    author = button.dataset.author;
-    authors.forEach(option => {
-        option.setAttribute('aria-pressed', String(option === button));
-        if (option === button) delete option.dataset.variant;
-        else option.dataset.variant = 'tertiary';
-    });
-    filterGreetings();
-}));
 
 async function loadGreetings() {
     retry.hidden = true;
     search.disabled = true;
-    authors.forEach(button => button.disabled = true);
     statusMessage.textContent = 'Henter hilsener …';
     try {
         const response = await fetch('https://api.j4d.dev/v0/twitch/community-entry/hilsen');
@@ -130,7 +121,6 @@ async function loadGreetings() {
         filterGreetings();
         openLinkedGreeting();
         search.disabled = false;
-        authors.forEach(button => button.disabled = false);
     } catch (error) {
         console.error(error);
         statusMessage.textContent = 'Kunne ikke hente hilsener.';

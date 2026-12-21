@@ -39,14 +39,7 @@
                 Tilfeldig hilsen
             </button>
         </div>
-        <div class="row filters">
-            <input class="ds-input" type="search" id="search" aria-label="Søk i hilsener" placeholder="Søk i hilsener …">
-            <div role="group" aria-label="Filtrer etter avsender" id="authors">
-                <button class="ds-button" aria-pressed="true" data-author="">Alle</button>
-                <button class="ds-button" aria-pressed="false" data-author="ArTFul1985" data-variant="tertiary">Artful</button>
-                <button class="ds-button" aria-pressed="false" data-author="Egentlig" data-variant="tertiary">Egentlig</button>
-            </div>
-        </div>
+        <input class="ds-input" type="search" id="search" aria-label="Søk i hilsener" placeholder="Søk i hilsener …">
         <p role="status" id="status">Henter hilsener …</p>
         <button class="ds-button" id="retry" hidden>Prøv igjen</button>
         <div id="quotes"></div>
@@ -65,7 +58,7 @@
 </template>
 <dialog aria-label="Hilsen">
     <form method="dialog"><button class="ds-button" data-variant="tertiary">Lukk</button></form>
-    <div id="selected"></div>
+    <div id="selected" aria-live="polite"></div>
     <button class="ds-button" id="another">Ny tilfeldig hilsen</button>
 </dialog>
 </body>
